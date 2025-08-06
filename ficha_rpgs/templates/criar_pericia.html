@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>Criar Perícia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <h2>RPG Fichas</h2>
+        <div>
+            <a href="{{ url_for('home') }}">Voltar</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </div>
+
+    <div class="container_criar_mesa">
+        <h1 class="titulo_criar_mesa">Criar Nova Perícia</h1>
+
+        <form method="POST" class="form_criar_mesa" action="{{ url_for('criar_pericia') }}">
+            <label for="nome" class="label_criar_mesa">Nome da Perícia:</label>
+            <input type="text" id="nome" name="nome" class="input_criar_mesa" required>
+
+            <label for="tipo" class="label_criar_mesa">Tipo da Perícia:</label>
+            <input type="text" id="tipo" name="tipo" class="input_criar_mesa" required>
+
+            <label for="descricao" class="label_criar_mesa">Descrição:</label>
+            <textarea id="descricao" name="descricao" class="input_criar_mesa" rows="4" required></textarea>
+
+            <label for="sistema" class="label_criar_mesa">Sistema:</label>
+            <select id="sistema" name="sistema" class="select_criar_mesa" required>
+                <option value="">-- Escolha um sistema --</option>
+                {% for sistema in sistemas %}
+                    <option value="{{ sistema.id }}">{{ sistema.nome }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn_criar_mesa">Criar Perícia</button>
+        </form>
+    </div>
+</body>
+</html>

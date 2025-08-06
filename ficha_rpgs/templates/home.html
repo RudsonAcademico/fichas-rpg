@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Minhas Fichas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-left">
+            <h2>RPG Fichas</h2>
+        </div>
+        <a href="{{ url_for('nova_pericia') }}">Criar Perícia</a>
+        <a href="{{ url_for('criar_item') }}">Criar Item</a>
+        <div class="navbar-right">
+            <span>Olá, {{ session['usuario_nome'] }}!</span>
+            <a href="{{ url_for('nova_ficha') }}">Nova Ficha</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </div>
+
+    <div class="container_home">
+        <h1>Suas Fichas</h1>
+        {% if fichas %}
+            <ul class="ficha-lista">
+                {% for ficha in fichas %}
+                    <li>
+                        <a href="{{ url_for('ver_ficha', id=ficha.id) }}">{{ ficha.nome }}</a>
+                        <span class="sistema">{{ ficha.sistema_sigla }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Você ainda não criou nenhuma ficha.</p>
+        {% endif %}
+    </div>
+
+    <div class="container_home">
+        <h1>Mesas Disponíveis</h1>
+        <a href="{{ url_for('criar_mesa') }}">Criar nova mesa</a>
+
+        {% if mesas %}
+            <ul class="mesa-lista">
+                {% for mesa in mesas %}
+                    <li>
+                        <a href="{{ url_for('ver_fichas_na_mesa', mesa_id=mesa.id) }}">{{ mesa.nome }}</a>
+                        <span class="sistema">Criador: {{ mesa.criador_nome }}</span>
+                        <span class="sistema">Sistema: {{ mesa.sistema_nome }}</span>
+
+                        {% if session['usuario_id'] == mesa.criadorID %}
+                            <form action="{{ url_for('deletar_mesa_post', mesa_id=mesa.id) }}" method="post" style="display:inline;">
+                                <button class="btn-excluir" type="submit" onclick="return confirm('Tem certeza que deseja deletar esta mesa?');">Deletar</button>
+                            </form>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+
+        {% else %}
+            <p>Não há mesas disponíveis.</p>
+        {% endif %}
+    </div>
+
+</body>
+</html>

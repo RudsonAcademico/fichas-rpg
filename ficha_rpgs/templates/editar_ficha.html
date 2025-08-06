@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Editar Ficha</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-left"><h2>Editar Ficha</h2></div>
+        <div class="navbar-right">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('ver_ficha', id=ficha.id) }}">Voltar</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </div>
+
+    <div class="container_home">
+        <form method="post" class="ficha-form">
+            <label for="nome">Nome:</label>
+            <input type="text" name="nome" value="{{ ficha.nome }}" required>
+
+            <label for="sistema">Sistema:</label>
+            <select name="sistema" required disabled>
+                {% for sistema in sistemas %}
+                    <option value="{{ sistema.id }}" {% if sistema.id == ficha.sistema_id %}selected{% endif %}>
+                        {{ sistema.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <h3>Atributos</h3>
+            {% for elemento in elementos %}
+                <label>{{ elemento.nome }}:</label>
+                <input 
+                    type="{{ 'number' if elemento.tipo == 'numero' else 'text' }}" 
+                    name="elemento_{{ elemento.id }}"
+                    required>
+            {% endfor %}
+
+            <button type="submit">Salvar Alterações</button>
+        </form>
+    </div>
+</body>
+</html>

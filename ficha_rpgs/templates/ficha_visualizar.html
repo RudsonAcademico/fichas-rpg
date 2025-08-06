@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Visualizar Ficha: {{ ficha.nome }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-left">
+            <h2>RPG Fichas</h2>
+        </div>
+        <div class="navbar-right">
+            <a href="{{ url_for('home') }}">Voltar</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </div>
+    <div class="container_ficha">
+        <h1>Ficha: {{ ficha.nome }}</h1>
+        <p><strong>Sistema:</strong> {{ ficha.sistema_nome }}</p>
+
+        <ul class="ficha-atributos">
+        {% for key, value in ficha.atributos.items() %}
+            <li><strong>{{ key }}:</strong> {{ value }}</li>
+        {% endfor %}
+        </ul>
+
+    </div>
+    <div class="container_ficha">
+        <div>
+            <h3>Inventário</h3>
+            <div>
+                {% if ficha.inventario %}
+                    <ul class="mesa-lista"> <!-- Reulitização da classe de listar mesa la na home -->
+                        {% for item in ficha.inventario %}
+                        <li><strong>{{ item.nome }}({{ item.tipo }}):</strong> {{ item.descricao }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Inventário vazio.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div>
+            <h3>Pericia</h3>
+            <div>
+                {% if ficha.pericia %}
+                    <ul class="mesa-lista"> <!-- Reulitização da classe de listar mesa la na home -->
+                        {% for item in ficha.pericias %}
+                        <li><strong>{{ pericias.nome }}({{ pericias.tipo }}):</strong> {{ pericias.descricao }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Sem Pericias.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

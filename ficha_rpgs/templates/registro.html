@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Registrar</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+    <div class="container_login">
+        <h1>Criar Conta</h1>
+
+        <!-- MENSAGEM FLASH AQUI -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <ul class="flash-messages">
+            {% for category, message in messages %}
+              <li class="{{ category }}">{{ message }}</li>
+            {% endfor %}
+            </ul>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post">
+            <label>Nome:</label>
+            <input type="text" name="nome" required value="{{ nome or '' }}">
+
+            <label>Email:</label>
+            <input type="email" name="email" required value="{{ email or '' }}">
+
+            <label>Senha:</label>
+            <input type="password" name="senha" required>
+
+            <button type="submit">Registrar</button>
+        </form>
+        <p>Já tem conta? <a href="{{ url_for('login') }}">Entrar</a></p>
+    </div>
+</body>
+</html>

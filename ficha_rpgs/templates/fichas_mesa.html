@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Fichas da Mesa {{ mesa_nome }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <h2>Fichas da Mesa: {{ mesa_nome }}</h2>
+        <a href="{{ url_for('home') }}">Voltar</a>
+    </div>
+
+    <div class="container_home">
+        <h1>Fichas Vinculadas</h1>
+
+        <ul class="ficha-lista">
+            {% for ficha in fichas %}
+                <li>
+                    <strong>{{ ficha.nome }}</strong>
+
+                    {% if usuario_id == ficha.usuarioID %}
+                        <a href="{{ url_for('ver_ficha', id=ficha.id) }}" class="btn-visualizar">Ver/Editar</a>
+                    {% elif usuario_id == criador_id %}
+                        <a href="{{ url_for('ver_ficha_visualizar', ficha_id=ficha.id) }}" class="btn-visualizar">Visualizar</a>
+                    {% endif %}
+
+                    {% if usuario_id == ficha.usuarioID or usuario_id == criador_id %}
+                        <form action="{{ url_for('remover_ficha_da_mesa', mesa_id=mesa_id, ficha_id=ficha.id) }}" method="post" style="display:inline;">
+                            <button class="btn-excluir" type="submit">Remover</button>
+                        </form>
+                    {% endif %}
+
+                    <!-- Lista os itens dessa ficha -->
+                    <ul>
+                        {% for item in ficha.itens or [] %}
+                            <li>{{ item['nome'] }} - {{ item['tipo'] }}</li>
+                        {% else %}
+                            <li><em>Sem itens</em></li>
+                        {% endfor %}
+                    </ul>
+                    <ul>
+                        {% for pericia in ficha.pericias or [] %}
+                            <li>{{ pericia['nome'] }} - {{ pericia['tipo'] }}</li>
+                        {% else %}
+                            <li><em>Sem pericias</em></li>
+                        {% endfor %}
+                    </ul>
+
+                    {% if usuario_id == criador_id %}
+                        <div style="margin-top: 10px;">
+                            <form class="ficha-form" action="">
+                                <label for="acao-select-{{ ficha.id }}">Adicionar à ficha:</label>
+                                <select id="acao-select-{{ ficha.id }}" onchange="mostrarFormulario(this.value, {{ficha.id}})">
+                                    <option value="">-- Escolha uma ação --</option>
+                                    <option value="item">Adicionar Item</option>
+                                    <option value="pericia">Adicionar Perícia</option>
+                                </select>
+                            </form>
+
+                            <div id="form-item-{{ ficha.id }}" style="display: none; margin-top: 5px;">
+                                <form class="ficha-form" action="{{ url_for('adicionar_item_a_ficha', mesa_id=mesa_id, ficha_id=ficha.id) }}" method="post">
+                                    <select name="item_id" required>
+                                        <option value="">-- Escolha um item --</option>
+                                        {% for item in itens_sistema %}
+                                            <option value="{{ item['id'] }}">{{ item['nome'] }} ({{ item['tipo'] }})</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn-editar">Adicionar Item</button>
+                                </form>
+                            </div>
+
+                            <div id="form-pericia-{{ ficha.id }}" style="display: none; margin-top: 5px;">
+                                <form class="ficha-form" action="{{ url_for('adicionar_pericia_a_ficha', mesa_id=mesa_id, ficha_id=ficha.id) }}" method="post">
+                                    <select name="pericia_id" required>
+                                        <option value="">-- Escolha uma perícia --</option>
+                                        {% for pericia in pericias_sistema %}
+                                            <option value="{{ pericia['id'] }}">{{ pericia['nome'] }} ({{ pericia['tipo'] }})</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn-editar">Adicionar Perícia</button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                </li>
+            {% else %}
+                <li>Nenhuma ficha vinculada a esta mesa.</li>
+            {% endfor %}
+        </ul>
+
+        <h2>Adicionar Ficha à Mesa</h2>
+        <form class="ficha-form" action="{{ url_for('adicionar_ficha_na_mesa', mesa_id=mesa_id) }}" method="post">
+            <label for="ficha_id">Escolha uma ficha:</label>
+            <select name="ficha_id" id="ficha_id">
+                {% for ficha in fichas_possiveis %}
+                    <option value="{{ ficha.id }}">{{ ficha.nome }}</option>
+                {% else %}
+                    <option disabled>Nenhuma ficha disponível</option>
+                {% endfor %}
+            </select>
+            <button class="btn-editar" type="submit">Adicionar</button>
+        </form>
+    </div>
+</body>
+<script  type="text/javascript">
+    function mostrarFormulario(acao, fichaID) {
+        const formItem = document.getElementById(`form-item-${fichaID}`);
+        const formPericia = document.getElementById(`form-pericia-${fichaID}`);
+
+        // Oculta ambos antes de decidir qual mostrar
+        formItem.style.display = 'none';
+        formPericia.style.display = 'none';
+
+        if (acao === 'item') {
+            formItem.style.display = 'block';
+        } else if (acao === 'pericia') {
+            formPericia.style.display = 'block';
+        }
+    }
+</script>
+
+</html>

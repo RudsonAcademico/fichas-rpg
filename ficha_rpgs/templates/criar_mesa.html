@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Criar Mesa</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <h2>RPG Fichas</h2>
+        <div>
+            <a href="{{ url_for('home') }}">Voltar</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </div>
+
+    <div class="container_criar_mesa">
+        <h1 class="titulo_criar_mesa">Criar Nova Mesa</h1>
+        <form method="POST" class="form_criar_mesa">
+            <label for="nome" class="label_criar_mesa">Nome da Mesa:</label>
+            <input type="text" id="nome" name="nome" class="input_criar_mesa" required>
+
+            <label for="sistema" class="label_criar_mesa">Sistema:</label>
+            <select id="sistema" name="sistema" class="select_criar_mesa" required>
+                {% for sistema in sistemas %}
+                    <option value="{{ sistema.id }}">{{ sistema.nome }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn_criar_mesa">Criar Mesa</button>
+        </form>
+    </div>
+</body>
+</html>

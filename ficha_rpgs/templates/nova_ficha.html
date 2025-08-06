@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Criar Nova Ficha</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-left">
+            <h2>RPG Fichas</h2>
+        </div>
+        <div class="navbar-right">
+            <a href="{{ url_for('home') }}">Voltar</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </div>
+
+    <div class="container_home">
+        <h1>Criar Nova Ficha</h1>
+
+        <form method="post" class="ficha-form">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <ul class="flash-messages">
+                    {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endwith %}
+
+            <label for="nome">Nome da Ficha:</label>
+            <input type="text" name="nome" id="nome" required>
+
+            <label for="sistema">Sistema:</label>
+            <select name="sistema" id="sistema" onchange="alterar_ficha(this.value)" required>
+                <option value="0">Editavel</option>
+                {% for sistema in sistemas %}
+                    <option value="{{ sistema.id }}">{{ sistema.nome }}</option>
+                {% endfor %}
+            </select>
+
+            <div id="sistema_editavel" style="display:none; margin-top: 10px;">
+                <label for="nome_sistema">Nome do Sistema:</label>
+                <input type="text" name="nome_sistema" id="nome_sistema" placeholder="Nome do sistema">
+
+                <label for="sigla_sistema">Sigla do Sistema:</label>
+                <input type="text" name="sigla_sistema" id="sigla_sistema" placeholder="Sigla do sistema">
+            </div>
+
+            <h3>Atributos</h3>
+
+            <div id="atributo" class="atributos"> 
+                <div id="atributos-container">
+                    <div class="atributo-bloco">
+                        <input type="text" name="atributo_nome_0" placeholder="Nome do atributo" required>
+                        <select name="atributo_tipo_0">
+                            <option value="texto">Texto</option>
+                            <option value="numero">Número</option>
+                        </select>
+                        <input type="text" name="atributo_valor_0" placeholder="Valor">
+                    </div>
+                </div>
+                <button type="button" onclick="adicionarAtributo()">Adicionar Atributo</button>
+                <button type="button" onclick="removerUltimoAtributo()">Remover Último Atributo</button>
+            </div>
+
+            <button type="submit">Salvar Ficha</button>
+        </form>
+    </div>
+</body>
+
+<script type="text/javascript">
+    let contador = 1;
+
+    function alterar_ficha(sistemaID) {
+        const sistemaEditavelDiv = document.getElementById('sistema_editavel');
+        const atributoDiv = document.getElementById("atributo");
+
+        if (sistemaID == "0") {
+            sistemaEditavelDiv.style.display = 'block';
+            atributoDiv.innerHTML = `
+                <div id="atributos-container">
+                    <div class="atributo-bloco">
+                        <input type="text" name="atributo_nome_0" placeholder="Nome do atributo" required>
+                        <select name="atributo_tipo_0">
+                            <option value="texto">Texto</option>
+                            <option value="numero">Número</option>
+                        </select>
+                        <input type="text" name="atributo_valor_0" placeholder="Valor">
+                    </div>
+                </div>
+                <button type="button" onclick="adicionarAtributo()">Adicionar Atributo</button>
+                <button type="button" onclick="removerUltimoAtributo()">Remover Último Atributo</button>
+            `;
+            contador = 1;
+            return;
+        } else {
+            sistemaEditavelDiv.style.display = 'none';
+        }
+
+        fetch(`/api/sistema/${sistemaID}/elementos`)
+            .then(response => response.json())
+            .then(data => {
+                if (!data || data.length === 0) {
+                    atributoDiv.innerHTML = `<p>Esse sistema não tem atributos cadastrados.</p>`;
+                    return;
+                }
+
+                let html = '';
+                data.forEach((el, index) => {
+                    html += `
+                        <label>${el.nome}:</label>
+                        <input 
+                            type="${el.tipo === 'numero' ? 'number' : 'text'}" 
+                            name="elemento_${el.id}" 
+                            placeholder="${el.nome}" required>
+                    `;
+                });
+
+                atributoDiv.innerHTML = html;
+            })
+            .catch(error => {
+                console.error("Erro ao buscar elementos:", error);
+                atributoDiv.innerHTML = `<p>Erro ao carregar os atributos.</p>`;
+            });
+    }
+
+    function adicionarAtributo() {
+        const container = document.getElementById('atributos-container');
+        const bloco = document.createElement('div');
+        bloco.className = 'atributo-bloco';
+        bloco.innerHTML = `
+            <br>
+            <input type="text" name="atributo_nome_${contador}" placeholder="Nome do atributo" required>
+            <select name="atributo_tipo_${contador}">
+                <option value="texto">Texto</option>
+                <option value="numero">Número</option>
+            </select>
+            <input type="text" name="atributo_valor_${contador}" placeholder="Valor">
+        `;
+        container.appendChild(bloco);
+        contador++;
+    }
+
+    function removerUltimoAtributo() {
+        const container = document.getElementById('atributos-container');
+        const blocos = container.getElementsByClassName('atributo-bloco');
+        
+        if (blocos.length > 1) {
+            container.removeChild(blocos[blocos.length - 1]);
+            contador--;
+        } else {
+            alert("Pelo menos um atributo deve permanecer.");
+        }
+    }
+
+    // Inicializa a exibição correta no carregamento da página
+    window.onload = function() {
+        alterar_ficha(document.getElementById("sistema").value);
+    };
+</script>
+</html>

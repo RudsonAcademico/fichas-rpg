@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ ficha.nome }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilo.css') }}">
+</head>
+<body>
+    <div class="navbar">
+        <div class="navbar-left">
+            <h2>RPG Fichas</h2>
+        </div>
+        <div class="navbar-right">
+            <a href="{{ url_for('home') }}">Voltar</a>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </div>
+
+    <div class="container_ficha">
+        <h1>{{ ficha.nome }}</h1>
+        <p><strong>Sistema:</strong> {{ ficha.sistema_nome }}</p>
+
+        <h3>Atributos</h3>
+        <ul class="ficha-atributos">
+            {% for chave, valor in ficha.atributos.items() %}
+                <li><strong>{{ chave }}:</strong> {{ valor }}</li>
+            {% endfor %}
+        </ul>
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+            <form action="{{ url_for('deletar_ficha', id=ficha.id) }}" method="post" onsubmit="return confirm('Tem certeza que deseja excluir esta ficha?');" style="flex: 1;">
+                <button type="submit" class="btn-excluir">Excluir Ficha</button>
+            </form>
+            <a href="{{ url_for('editar_ficha', id=ficha.id) }}" class="btn-editar" style="flex: 1; text-align: center;">Editar Ficha</a>
+        </div>
+
+    </div>
+
+    <div class="container_ficha" style="display: flex; justify-content: space-around;">
+        <div>
+            <h3>Inventário</h3>
+            <div>
+                {% if ficha.inventario %}
+                    <ul class="mesa-lista"> <!-- Reulitização da classe de listar mesa la na home -->
+                        {% for item in ficha.inventario %}
+                        <li><strong>{{ item.nome }}({{ item.tipo }}):</strong> {{ item.descricao }}
+                        <form action="{{ url_for('remover_item', ficha_id=ficha.id, item_id=item.id) }}" method="post" style="display:inline;">
+                            <button type="submit" onclick="return confirm('Remover item da ficha?')" class="btn-excluir">Remover</button>
+                        </form>
+                        </li>
+                        
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Inventário vazio.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div>
+            <h3>Pericias</h3>
+            <div>
+                {% if ficha.pericia %}
+                    <ul class="mesa-lista"> <!-- Reulitização da classe de listar mesa la na home -->
+                        {% for pericia in ficha.pericia %}
+                        <li><strong>{{ pericia.nome }}({{ pericia.tipo }}):</strong> {{ pericia.descricao }}
+                        <form action="{{ url_for('remover_pericia', ficha_id=ficha.id, pericia_id=pericia.id) }}" method="post" style="display:inline;">
+                            <button type="submit" onclick="return confirm('Remover pericia da ficha?')" class="btn-excluir">Remover</button>
+                        </form>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Sem Pericias.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+</body>
+
+</html>
